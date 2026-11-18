@@ -452,6 +452,7 @@ static const struct {
 	{ { "ocp", "telemetry-string-log", "--print-only" },
 	  .opts = { {}, { "--no-uuid" } } },
 	{ { "feat", "voltage-meas" }, "--sel" },
+	{ { "feat", "voltage-thresh" }, "--sel" },
 	/*
 	 * The netapp commands take a namespace device and decode the
 	 * vendor data it returns: the E-Series labels, or the ONTAP nsinfo
