@@ -5,6 +5,52 @@
 
 ### Feature removals and incompatible changes
 
+* All of the wdc plugin commands are being deprecated.  Many of the
+  commands will remain but no new features will be added and no more
+  bug fixes will be made.  Any new enhancements or features needed
+  for WDC drives will be added to either the sandisk or ocp plugin.
+  The following wdc plugin commands will be removed (if no objections)
+  in approximately 6 months (depending on the nvme release schedule):
+
+    * cap-diag
+    * drive-log
+    * get-crash-dump
+    * get-pfail-dump
+    * id-ctrl
+    * purge
+    * purge-monitor
+    * drive-essentials
+    * cloud-SSD-plugin-version
+
+* The following sndk plugin commands are being deprecated and equivalent
+  function can be found in the corresponding ocp plugin command:
+    * clear-pcie-correctable-errors
+    * vs-fw-activate-history
+    * clear-fw-activate-history
+    * get-latency-monitor-log
+    * get-error-recovery-log
+    * get-dev-capabilities-log
+    * get-unsupported-reqs-log
+    * set-latency-monitor-feature
+
+* The following sndk plugin commmands are being deprecated and will be
+  removed (if no objections) in approximately 6 months (depending on the
+  nvme release schedule):
+    * vs-nand-stats
+    * clear-assert-dump
+    * vs-telemetry-controller-option
+    * vs-error-reason-identifier
+    * namespace-resize
+    * vs-temperature-stats
+    * cloud-SSD-plugin-version
+    * vs-pcie-stats
+    * cloud-boot-SSD-version
+    * vs-cloud-log
+    * vs-hw-rev-log
+    * vs-device-waf
+    * cu-smart-log
+
+
 * `nvme feat voltage-meas` with only `--act=1` issues Get Features with
   the Action field set to 1h and prints the Start Voltage Measurements
   data structure (VSSEL, VMLT, SVMT, LOVT and LUVT). 3.3 issued Set
