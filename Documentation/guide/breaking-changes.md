@@ -8,19 +8,20 @@ and bug fixes are not listed here. The full list of changes is in
 
 Read the sections of every release between your old and your new version.
 
+- [nvme-cli 3.4](#nvme-cli-34)
 - [nvme-cli 3.2](#nvme-cli-32)
 - [nvme-cli 3.1](#nvme-cli-31)
 - [nvme-cli 3.0](#nvme-cli-30)
 
 ## nvme-cli 3.4
 
-Released 2026-xx-yy.
+Unreleased 
 
 ### Sandisk and WDC Plugin Commands
 
 All of the wdc plugin commands are being deprecated.  Any new function
 needed for WDC drives will be added in the Sandisk or OCP plugin.  The
-following wdc plugin commmands will be removed (if no objections) in
+following wdc plugin commands will be removed (if no objections) in
 approximately 6 months (depending on the nvme release schedule):
 - cap-diag
 - drive-log
@@ -43,7 +44,7 @@ function can be found in the corresponding OCP plugin command.
 - get-unsupported-reqs-log
 - set-latency-monitor-feature
 
-The following sndk plugin commmands are being deprecated and will be
+The following sndk plugin commands are being deprecated and will be
 removed (if no objections) in approximately 6 months (depending on
 the nvme release schedule):
 - vs-nand-stats

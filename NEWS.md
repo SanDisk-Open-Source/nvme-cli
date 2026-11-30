@@ -33,7 +33,7 @@
     * get-unsupported-reqs-log
     * set-latency-monitor-feature
 
-* The following sndk plugin commmands are being deprecated and will be
+* The following sndk plugin commands are being deprecated and will be
   removed (if no objections) in approximately 6 months (depending on the
   nvme release schedule):
     * vs-nand-stats
