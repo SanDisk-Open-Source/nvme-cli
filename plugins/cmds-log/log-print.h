@@ -372,7 +372,8 @@ struct log_print_ops {
 			    bool alloc);
 	void (*persistent_event_log)(void *pevent_log_info, __u8 action,
 				     __u32 size, const char *devname);
-	void (*power_meas_log)(struct nvme_power_meas_log *log, __u32 size);
+	void (*power_meas_log)(struct nvme_power_meas_log *log, __u32 size,
+			       bool nonzero_only);
 	void (*predictable_latency_event_agg_log)(
 		struct nvme_aggregate_predictable_lat_event *pea_log,
 		__u64 log_entries, __u32 size, const char *devname);
@@ -485,7 +486,7 @@ void nvme_show_supported_cap_config_log(
 void nvme_show_mgmt_addr_list_log(struct nvme_mgmt_addr_list_log *ma_list,
 				  nvme_print_flags_t flags);
 void nvme_show_power_meas_log(struct nvme_power_meas_log *log, __u32 size,
-			      nvme_print_flags_t flags);
+			      bool nonzero_only, nvme_print_flags_t flags);
 void nvme_show_voltage_meas_log(struct nvme_voltage_measurement_log *log,
 				__u32 size, nvme_print_flags_t flags);
 void nvme_show_rotational_media_info_log(

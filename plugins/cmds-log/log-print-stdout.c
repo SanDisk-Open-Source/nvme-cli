@@ -2803,9 +2803,12 @@ static struct shr_table *stdout_power_meas_log_ts_table(__u8 attr)
 	return t;
 }
 
-static void stdout_power_meas_log(struct nvme_power_meas_log *log, __u32 size)
+static void stdout_power_meas_log(struct nvme_power_meas_log *log, __u32 size,
+				  bool nonzero_only)
 {
 	__u16 nphd = le16_to_cpu(log->nphd);
+	__u16 nr_descs;
+	__u16 omitted = 0;
 	__u16 pma = le16_to_cpu(log->pma);
 	__u32 aipwr = le32_to_cpu(log->aipwr);
 	__u32 mipwr = le32_to_cpu(log->mipwr);
@@ -2870,15 +2873,26 @@ static void stdout_power_meas_log(struct nvme_power_meas_log *log, __u32 size)
 
 	stdout_kv_add(t, "Interval Power Percent Error", "%u", log->ipwrpe);
 
+	/* the descriptors the buffer holds */
+	nr_descs = nvme_log_nr_entries(nphd, size, sizeof(*log),
+				       sizeof(log->descs[0]));
+	if (nonzero_only) {
+		for (i = 0; i < nr_descs; i++)
+			if (!log->descs[i].phbc)
+				omitted++;
+		stdout_kv_add(t, "Zero-count Descriptors Omitted", "%u",
+			      omitted);
+	}
+
 	stdout_kv_table_finish(t, "power-meas-log");
 
-	/* the descriptors the buffer holds */
-	nphd = nvme_log_nr_entries(nphd, size, sizeof(*log),
-				   sizeof(log->descs[0]));
 	if (verbose) {
-		for (i = 0; i < nphd; i++) {
+		for (i = 0; i < nr_descs; i++) {
 			__u32 phblt = le32_to_cpu(log->descs[i].phblt);
 			__cleanup_free char *phblt_str = NULL;
+
+			if (nonzero_only && !log->descs[i].phbc)
+				continue;
 
 			printf("Power Histogram Descriptor [%u]:\n", i);
 

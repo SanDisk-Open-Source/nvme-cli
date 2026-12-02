@@ -197,7 +197,8 @@ static void binary_pull_model_ddc_req_log(
 	d_raw((unsigned char *)log, len);
 }
 
-static void binary_power_meas_log(struct nvme_power_meas_log *log, __u32 size)
+static void binary_power_meas_log(struct nvme_power_meas_log *log, __u32 size,
+				  bool nonzero_only)
 {
 	d_raw((unsigned char *)log, size);
 }

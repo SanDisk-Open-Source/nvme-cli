@@ -2007,8 +2007,10 @@ static void json_pull_model_ddc_req_log(struct nvme_pull_model_ddc_req_log *log,
 	obj_d(r, "osp", (unsigned char *)log->osp, osp_len, 16, 1);
 }
 
-static void json_power_meas_log(struct nvme_power_meas_log *log, __u32 size)
+static void json_power_meas_log(struct nvme_power_meas_log *log, __u32 size,
+				bool nonzero_only)
 {
+	__u16 omitted = 0;
 	struct json_object *r = json_root();
 	struct json_object *descs;
 	struct json_object *smts_obj;
@@ -2056,12 +2058,20 @@ static void json_power_meas_log(struct nvme_power_meas_log *log, __u32 size)
 				   sizeof(log->descs[0]));
 	descs = json_create_array();
 	for (i = 0; i < nphd; i++) {
-		struct json_object *desc = json_create_object();
+		struct json_object *desc;
 
+		if (nonzero_only && !log->descs[i].phbc) {
+			omitted++;
+			continue;
+		}
+
+		desc = json_create_object();
 		obj_add_uint(desc, "phbc", le32_to_cpu(log->descs[i].phbc));
 		obj_add_uint(desc, "phblt", le32_to_cpu(log->descs[i].phblt));
 		json_object_array_add(descs, desc);
 	}
+	if (nonzero_only)
+		obj_add_uint(r, "nphd_omitted", omitted);
 	obj_add_obj(r, "descs", descs);
 }
 

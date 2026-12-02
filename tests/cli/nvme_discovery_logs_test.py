@@ -100,13 +100,16 @@ def _pull_model_ddc_req_log(osp, tpdrpl=None):
     return struct.pack('<B3xI', 1, tpdrpl) + osp
 
 
-def _power_meas_log(nphd, ndescs):
+def _power_meas_log(nphd, ndescs, phbcs=None):
     """A power measurement log page which says it has @nphd histogram
-    descriptors and is as long as @ndescs of them."""
+    descriptors and is as long as @ndescs of them. The bin counts are
+    @phbcs, by default 1, 2, 3...."""
+    if phbcs is None:
+        phbcs = [i + 1 for i in range(ndescs)]
     sze = _POWER_MEAS_HEADER_LEN + 8 * ndescs
     hdr = bytearray(_POWER_MEAS_HEADER_LEN)
     struct.pack_into('<BBHIIH', hdr, 0, 1, 0, 0, sze, 0, nphd)
-    descs = b''.join(struct.pack('<II', i + 1, 0) for i in range(ndescs))
+    descs = b''.join(struct.pack('<II', phbc, 0) for phbc in phbcs)
     return bytes(hdr) + descs
 
 
@@ -296,6 +299,50 @@ class DiscoveryLogsTest(MockTestCase):
         out = self._run_json('power-measurement')
         self.assertEqual(out['nphd'], 100)
         self.assertEqual(len(out['descs']), 1)
+
+    def test_power_measurement_nonzero_only(self):
+        """--nonzero-only drops the descriptors with a zero bin count,
+        keeps NPHD, and says how many it dropped."""
+        self.server.logs[_LID_POWER_MEASUREMENT] = \
+            _power_meas_log(4, 4, [5, 0, 0, 7])
+        out = self._run_json('power-measurement', '--nonzero-only')
+        self.assertEqual(out['nphd'], 4)
+        self.assertEqual(out['nphd_omitted'], 2)
+        self.assertEqual([d['phbc'] for d in out['descs']], [5, 7])
+
+        text = self._run('power-measurement', '--nonzero-only', '--verbose')
+        kv = dict(_kv(text))
+        self.assertEqual(kv['Number of Power Histogram Descriptors'], '4')
+        self.assertEqual(kv['Zero-count Descriptors Omitted'], '2')
+        self.assertEqual(text.count('Power Histogram Bin Count'), 2)
+
+    def test_power_measurement_shows_all_by_default(self):
+        self.server.logs[_LID_POWER_MEASUREMENT] = \
+            _power_meas_log(3, 3, [5, 0, 7])
+        out = self._run_json('power-measurement')
+        self.assertEqual([d['phbc'] for d in out['descs']], [5, 0, 7])
+        self.assertNotIn('nphd_omitted', out)
+
+        text = self._run('power-measurement', '--verbose')
+        self.assertEqual(text.count('Power Histogram Bin Count'), 3)
+        self.assertNotIn('Omitted', text)
+
+    def test_power_measurement_nonzero_only_all_zero(self):
+        self.server.logs[_LID_POWER_MEASUREMENT] = \
+            _power_meas_log(2, 2, [0, 0])
+        out = self._run_json('power-measurement', '--nonzero-only')
+        self.assertEqual(out['nphd'], 2)
+        self.assertEqual(out['nphd_omitted'], 2)
+        self.assertEqual(out['descs'], [])
+
+    def test_power_measurement_nonzero_only_raw_binary(self):
+        """The raw binary output is not filtered."""
+        page = _power_meas_log(3, 3, [5, 0, 7])
+        self.server.logs[_LID_POWER_MEASUREMENT] = page
+        result = self.nvme('log', 'power-measurement', self.ctrl,
+                           '--raw-binary', '--nonzero-only', encoding=None)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, page)
 
     def test_reachability_groups_descriptors_at_their_offsets(self):
         """The descriptors differ in length: the second follows the

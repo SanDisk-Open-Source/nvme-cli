@@ -599,9 +599,9 @@ void nvme_show_mgmt_addr_list_log(struct nvme_mgmt_addr_list_log *ma_list,
 }
 
 void nvme_show_power_meas_log(struct nvme_power_meas_log *log, __u32 size,
-			      nvme_print_flags_t flags)
+			      bool nonzero_only, nvme_print_flags_t flags)
 {
-	log_print(power_meas_log, flags, log, size);
+	log_print(power_meas_log, flags, log, size, nonzero_only);
 }
 
 void nvme_show_voltage_meas_log(struct nvme_voltage_measurement_log *log,
@@ -759,7 +759,7 @@ bool log_show_log(const char *devname, enum nvme_cmd_get_log_lid lid,
 		nvme_show_pull_model_ddc_req_log(log, len, flags);
 		break;
 	case NVME_LOG_LID_POWER_MEASUREMENT:
-		nvme_show_power_meas_log(log, len, flags);
+		nvme_show_power_meas_log(log, len, false, flags);
 		break;
 	case NVME_LOG_LID_VOLTAGE_MEASUREMENT:
 		nvme_show_voltage_meas_log(log, len, flags);

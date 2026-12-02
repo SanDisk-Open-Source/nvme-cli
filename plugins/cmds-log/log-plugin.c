@@ -2222,14 +2222,18 @@ static int get_power_measurement_log(int argc, char **argv, struct command *acmd
 
 	struct config {
 		bool	raw_binary;
+		bool	nonzero_only;
 	};
 
 	struct config cfg = {
 		.raw_binary	= false,
+		.nonzero_only	= false,
 	};
 
 	OPT_ARGS(opts) = {
 		OPT_FLAG("raw-binary", 'b', &cfg.raw_binary, raw_output),
+		OPT_FLAG("nonzero-only", 0, &cfg.nonzero_only,
+			 "omit zero-count descriptors (not raw binary)"),
 		OPT_END()
 	};
 
@@ -2279,7 +2283,7 @@ static int get_power_measurement_log(int argc, char **argv, struct command *acmd
 		}
 	}
 
-	nvme_show_power_meas_log(log, log_size, flags);
+	nvme_show_power_meas_log(log, log_size, cfg.nonzero_only, flags);
 
 	return err;
 }

@@ -9,7 +9,7 @@ SYNOPSIS
 --------
 [verse]
 'nvme' [<global-options>] 'log power-measurement' <device>
-			[--raw-binary | -b]
+			[--raw-binary | -b] [--nonzero-only]
 
 DESCRIPTION
 -----------
@@ -26,6 +26,13 @@ OPTIONS
 -b::
 --raw-binary::
 	output in binary format
+
+--nonzero-only::
+	Omit Power Histogram Descriptors whose bin count (PHBC) is zero
+	from the decoded and JSON output. The controller-reported
+	descriptor count (NPHD) is unchanged, and the number of omitted
+	descriptors is reported (`nphd_omitted` in JSON). Raw binary
+	output is not affected.
 
 include::global-options.txt[]
 
