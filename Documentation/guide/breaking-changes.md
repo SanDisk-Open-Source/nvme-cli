@@ -8,9 +8,61 @@ and bug fixes are not listed here. The full list of changes is in
 
 Read the sections of every release between your old and your new version.
 
+- [nvme-cli 3.4](#nvme-cli-34)
 - [nvme-cli 3.2](#nvme-cli-32)
 - [nvme-cli 3.1](#nvme-cli-31)
 - [nvme-cli 3.0](#nvme-cli-30)
+
+## nvme-cli 3.4
+
+Unreleased 
+
+### Sandisk and WDC Plugin Commands
+
+All of the wdc plugin commands are now deprecated.  Any new function
+needed for WDC drives will be added in the Sandisk or OCP plugin.  The
+following wdc plugin commands will be removed (if no objections) in
+approximately 6 months (depending on the nvme release schedule).
+- cap-diag
+- drive-log
+- get-crash-dump
+- get-pfail-dump
+- id-ctrl
+- purge
+- purge-monitor
+- drive-essentials
+- cloud-SSD-plugin-version
+
+
+The following sndk plugin commands are now deprecated and will be
+removed (if no objections) in approximately 6 months (depending on the
+nvme release schedule).  Equivalent function can be found with the
+corresponding ocp plugin command.
+- clear-pcie-correctable-errors
+- vs-fw-activate-history
+- clear-fw-activate-history
+- get-latency-monitor-log
+- get-error-recovery-log
+- get-dev-capabilities-log
+- get-unsupported-reqs-log
+- set-latency-monitor-feature
+
+The following sndk plugin commands are now deprecated and will be
+removed (if no objections) in approximately 6 months (depending on
+the nvme release schedule).
+- vs-nand-stats
+- clear-assert-dump
+- vs-telemetry-controller-option
+- vs-error-reason-identifier
+- namespace-resize
+- vs-temperature-stats
+- cloud-SSD-plugin-version
+- vs-pcie-stats
+- cloud-boot-SSD-version
+- vs-cloud-log
+- vs-hw-rev-log
+- vs-device-waf
+- cu-smart-log
 
 ## nvme-cli 3.2
 
