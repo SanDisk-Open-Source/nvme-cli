@@ -20,12 +20,6 @@ Tests in this module verify:
     reports, and SEL 3 as capabilities.
   * Without the OCP UUID nothing is read, and the command fails.
 
-A known defect is covered by an expectedFailure test asserting the
-behavior the specification defines: a disabled time with a reserved bit
-set is shown as a time.
-
-With SEL 3 the capabilities are also printed as a wake up time.
-
 Runs nowhere but Linux: libmock_nvme.so is an LD_PRELOAD shim.
 
 Usage: python3 ocp_idle_wakeup_time_mock_test.py <nvme-binary> <mock-lib>
@@ -71,7 +65,7 @@ class TestGetIdleWakeupTime(OCPUUIDTests, OCPFeatureTestBase):
                 self.only(OPC_GET_FEATURES))
 
     def test_sel(self):
-        for sel, name in enumerate(SEL_NAMES):
+        for sel, name in enumerate(SEL_NAMES[:3]):
             value = self.server.dword0[sel]
             with self.subTest(sel=sel):
                 printed, cmd = self.got('--sel', str(sel))
@@ -102,15 +96,19 @@ class TestGetIdleWakeupTime(OCPUUIDTests, OCPFeatureTestBase):
         self.assertIn('Feature is saveable', result.stdout)
         self.assertIn('Feature is changeable', result.stdout)
         self.assertNotIn('Feature is per-namespace', result.stdout)
+        self.assertNotIn('IWUT', result.stdout)
+        self.assertEqual(self.only(OPC_GET_FEATURES).sel, 3)
 
-    @unittest.expectedFailure
     def test_time_is_dword_0_bits_15_0(self):
-        """Defect: disabled is decided from all of Dword 0 rather than
-        bits 15:0 (GIDLE-2), so a set reserved bit among 31:16 (GIDLE-1)
-        shows a disabled time as a time."""
+        """Reserved bits do not affect the time or disabled state."""
         self.server.dword0[0] = RESERVED_BIT
         printed, _ = self.got()
-        self.assertEqual(printed[1], 'Disabled')
+        self.assertEqual(printed, ('Current', 'Disabled', 0))
+
+    def test_reserved_bits_are_not_shown_as_time(self):
+        self.server.dword0[0] = RESERVED_BIT | 250
+        printed, _ = self.got()
+        self.assertEqual(printed, ('Current', 'is', 250))
 
 
 if __name__ == '__main__':

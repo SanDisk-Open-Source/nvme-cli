@@ -2746,20 +2746,151 @@ static int ocp_get_idle_wakeup_time_config_feature(int argc, char **argv,
 	err = nvme_get_features(hdl, cfg.nsid, OCP_FID_IWTC, cfg.sel, 0,
 			uuid_index, NULL, 0, &result);
 	if (!err) {
-		if (result == 0) {
+		if (cfg.sel == NVME_GET_FEATURES_SEL_SUPPORTED) {
+			nvme_show_select_result(OCP_FID_IWTC, result);
+		} else if ((result & 0xffff) == 0) {
 			printf("get-feature:CAh,SEL=%s,IWUT Disabled: %#016"PRIx64"\n",
-			nvme_select_to_string(cfg.sel), (uint64_t)result);
+			nvme_select_to_string(cfg.sel), (uint64_t)(result & 0xffff));
 		} else {
 			printf("get-feature:CAh SEL=%s,IWUT is: %#016"PRIx64"\n",
-			nvme_select_to_string(cfg.sel), (uint64_t)result);
+			nvme_select_to_string(cfg.sel), (uint64_t)(result & 0xffff));
 		}
-		if (cfg.sel == NVME_GET_FEATURES_SEL_SUPPORTED)
-			nvme_show_select_result(0xCA, result);
+	} else if (err > 0) {
+		nvme_show_status(err);
 	} else {
-		nvme_show_error("Could not get feature: 0xCA");
+		nvme_show_error("Could not get feature: 0xCA: %s", libnvme_strerror(err));
 	}
 
 	return err;
+}
+
+/* OCP 2.7 sections 4.15.23 and 4.15.24, feature identifier CBh. */
+static int ocp_get_max_pcie_interface_config(int argc, char **argv,
+					     struct command *acmd,
+					     struct plugin *plugin)
+{
+	const char *desc = "Get Max PCIe Interface Configuration (FID 0xCB).";
+	const char *sel = "Select current, default, saved, or supported capabilities";
+	const char *nsid = "Namespace ID (default 0)";
+	__cleanup_nvme_global_ctx struct libnvme_global_ctx *ctx = NULL;
+	__cleanup_nvme_transport_handle struct libnvme_transport_handle *hdl = NULL;
+	__u8 selector = 0, uuid_index = 0;
+	__u32 namespace_id = 0;
+	__u64 result;
+	bool no_uuid_flag = false;
+	int err;
+
+	OPT_ARGS(opts) = {
+		OPT_BYTE("sel", 's', &selector, sel, nvme_sel_values, .max = NVME_SEL_MAX),
+		OPT_UINT("namespace-id", 'n', &namespace_id, nsid, nvme_nsid_values),
+		OPT_FLAG("no-uuid", 'u', &no_uuid_flag, no_uuid),
+		OPT_END()
+	};
+
+	err = parse_and_open(&ctx, &hdl, argc, argv, desc, opts);
+	if (err)
+		return err;
+	if (!no_uuid_flag) {
+		err = ocp_get_uuid_index(hdl, &uuid_index);
+		if (err || !uuid_index) {
+			nvme_show_error("ERROR: No OCP UUID index found");
+			return err ? err : -ENOENT;
+		}
+	}
+
+	err = nvme_get_features(hdl, namespace_id, OCP_FID_MPCIE, selector, 0,
+				uuid_index, NULL, 0, &result);
+	if (err) {
+		nvme_show_err(err, "Get Max PCIe Interface Configuration");
+		return err;
+	}
+	if (selector == NVME_GET_FEATURES_SEL_SUPPORTED) {
+		nvme_show_select_result(OCP_FID_MPCIE, result);
+	} else {
+		unsigned int value = result & 0xffff;
+		unsigned int lanes = (value >> 4) & 0xf;
+		unsigned int speed = value & 0xf;
+
+		printf("get-feature:0xCB %s value: 0x%04x\n",
+		       nvme_select_to_string(selector), value);
+		if (value & 0x100) {
+			printf("Factory Default Revert: set\n");
+		} else {
+			if (lanes <= 3)
+				printf("Max PCIe lanes: x%u\n", 1U << lanes);
+			else
+				printf("Max PCIe lanes: reserved (0x%x)\n", lanes);
+			if (speed <= 4)
+				printf("Max PCIe speed: Gen %u\n", speed + 3);
+			else
+				printf("Max PCIe speed: reserved (0x%x)\n", speed);
+		}
+	}
+	return 0;
+}
+
+static int ocp_set_max_pcie_interface_config(int argc, char **argv,
+					     struct command *acmd,
+					     struct plugin *plugin)
+{
+	const char *desc = "Set Max PCIe Interface Configuration (FID 0xCB).";
+	const char *lanes_desc = "Maximum PCIe lanes: 1, 2, 4, or 8";
+	const char *speed_desc = "Maximum PCIe generation: 3 through 7";
+	const char *reset_desc = "Revert to factory defaults on the next power cycle";
+	const char *nsid_desc = "Namespace ID (default 0)";
+	__cleanup_nvme_global_ctx struct libnvme_global_ctx *ctx = NULL;
+	__cleanup_nvme_transport_handle struct libnvme_transport_handle *hdl = NULL;
+	__u8 lanes = 0, speed = 0, uuid_index = 0;
+	__u32 namespace_id = 0, value;
+	__u64 result;
+	bool reset = false, no_uuid_flag = false;
+	int err;
+
+	OPT_ARGS(opts) = {
+		OPT_BYTE("lanes", 'l', &lanes, lanes_desc),
+		OPT_BYTE("speed", 'g', &speed, speed_desc),
+		OPT_FLAG("factory-default", 'f', &reset, reset_desc),
+		OPT_UINT("namespace-id", 'n', &namespace_id, nsid_desc, nvme_nsid_values),
+		OPT_FLAG("no-uuid", 'u', &no_uuid_flag, no_uuid),
+		OPT_END()
+	};
+
+	err = parse_and_open(&ctx, &hdl, argc, argv, desc, opts);
+	if (err)
+		return err;
+	if (reset) {
+		if (argconfig_given(opts, &lanes) || argconfig_given(opts, &speed)) {
+			nvme_show_error("--factory-default cannot be combined with --lanes or --speed");
+			return -EINVAL;
+		}
+		value = 1U << 8;
+	} else {
+		if ((lanes != 1 && lanes != 2 && lanes != 4 && lanes != 8) ||
+		    speed < 3 || speed > 7) {
+			nvme_show_error("Specify --lanes (1, 2, 4, or 8) and --speed (3 through 7)");
+			return -EINVAL;
+		}
+		value = ((lanes == 8 ? 3 : lanes == 4 ? 2 : lanes == 2 ? 1 : 0) << 4) |
+			(speed - 3);
+	}
+	if (!no_uuid_flag) {
+		err = ocp_get_uuid_index(hdl, &uuid_index);
+		if (err || !uuid_index) {
+			nvme_show_error("ERROR: No OCP UUID index found");
+			return err ? err : -ENOENT;
+		}
+	}
+
+	/* MPCS-10 recommends SV=1; the device saves even when SV=0. */
+	err = nvme_set_features(hdl, namespace_id, OCP_FID_MPCIE, true, value,
+				0, 0, uuid_index, 0, NULL, 0, &result);
+	if (err) {
+		nvme_show_err(err, "Set Max PCIe Interface Configuration");
+		return err;
+	}
+	printf("Max PCIe Interface Configuration set to 0x%04x; takes effect after the next power cycle.\n",
+	       value);
+	return 0;
 }
 
 static struct command smart_add_log_cmd = {
@@ -2942,6 +3073,18 @@ static struct command ocp_get_idle_wakeup_time_config_feature_cmd = {
 	.fn = ocp_get_idle_wakeup_time_config_feature,
 };
 
+static struct command ocp_get_max_pcie_interface_config_cmd = {
+	.name = "get-max-pcie-interface-config",
+	.help = "Get Max PCIe Interface Configuration",
+	.fn = ocp_get_max_pcie_interface_config,
+};
+
+static struct command ocp_set_max_pcie_interface_config_cmd = {
+	.name = "set-max-pcie-interface-config",
+	.help = "Set Max PCIe Interface Configuration",
+	.fn = ocp_set_max_pcie_interface_config,
+};
+
 static struct command *commands[] = {
 	&smart_add_log_cmd,
 	&ocp_latency_monitor_log_cmd,
@@ -2973,6 +3116,8 @@ static struct command *commands[] = {
 	&ocp_get_telemetry_profile_feature_cmd,
 	&ocp_get_persistent_event_log_cmd,
 	&ocp_get_idle_wakeup_time_config_feature_cmd,
+	&ocp_get_max_pcie_interface_config_cmd,
+	&ocp_set_max_pcie_interface_config_cmd,
 	NULL,
 };
 
