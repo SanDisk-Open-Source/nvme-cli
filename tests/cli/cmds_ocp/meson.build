@@ -37,6 +37,7 @@ ocp_mock_tests += [
     'ocp_eol_plp_failure_mode_mock_test.py',
     'ocp_error_injection_mock_test.py',
     'ocp_idle_wakeup_time_mock_test.py',
+    'ocp_max_pcie_interface_config_mock_test.py',
     'ocp_ieee1667_silo_mock_test.py',
     'ocp_latency_monitor_feature_mock_test.py',
     'ocp_plp_health_check_interval_mock_test.py',

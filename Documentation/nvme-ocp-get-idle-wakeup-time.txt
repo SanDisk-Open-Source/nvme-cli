@@ -3,7 +3,7 @@ nvme-ocp-get-idle-wakeup-time(1)
 
 NAME
 ----
-nvme-ocp-get-idle-wakeup-time - Define and print idle-wakeup-time value
+nvme-ocp-get-idle-wakeup-time - Get the Idle Wake Up Time Configuration
 
 SYNOPSIS
 --------
@@ -11,11 +11,13 @@ SYNOPSIS
 'nvme' [<global-options>] 'ocp get-idle-wakeup-time' <device>
 			[--sel=<select> | -s <select>]
 			[--namespace-id=<nsid> | -n <namespace-id>]
+			[--no-uuid | -u]
 
 DESCRIPTION
 -----------
-Define get-idle-wakeup-time.
-No argument prints current mode.
+Read OCP feature CAh. The selected idle wake up time is in milliseconds;
+zero means the feature is disabled. The default selector is current.
+Selector 3 reports feature capabilities instead of a time.
 
 The <device> parameter is mandatory and may be either the NVMe character
 device (ex: /dev/nvme0) or block device (ex: /dev/nvme0n1).
@@ -44,19 +46,12 @@ OPTIONS
 
 -n <namespace-id>::
 --namespace-id=<namespace-id>::
-	namespace-id (namespace-id): This field specifies which value of the attributes
-	to return in the provided data:
-+
-[]
-|==================
-|Select|Description
-|0|Current
-|1|Default
-|2|Saved
-|3|Supported capabilities
-|4-7|Reserved
-|==================
-	The broadcast value 0xffffffff can also be given as 'all' or '-1'.
+	Namespace ID to send, default 0. The broadcast value 0xffffffff can
+	also be given as 'all' or '-1'.
+
+-u::
+--no-uuid::
+	Do not look up the OCP UUID; send UUID index 0.
 
 include::global-options.txt[]
 

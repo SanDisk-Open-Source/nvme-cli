@@ -1,0 +1,65 @@
+nvme-ocp-set-idle-wakeup-time(1)
+================================
+
+NAME
+----
+nvme-ocp-set-idle-wakeup-time - Set the Idle Wake Up Time Configuration
+
+SYNOPSIS
+--------
+[verse]
+'nvme' [<global-options>] 'ocp set-idle-wakeup-time' <device>
+			[--idle-wakeup-time=<milliseconds> | -i <milliseconds>]
+			[--save | -s]
+			[--no-uuid | -u]
+
+DESCRIPTION
+-----------
+Set OCP feature CAh (OCP 2.7 section 4.15.22). The idle wake up time is
+specified in milliseconds in CDW11 bits 15:0. A value of zero disables
+the feature. The value is not saved across power cycles unless --save is
+specified.
+
+The <device> parameter is mandatory and may be either the NVMe character
+device (ex: /dev/nvme0) or block device (ex: /dev/nvme0n1).
+
+This will only work on OCP compliant devices supporting this feature.
+
+On success it returns 0, error code otherwise.
+
+OPTIONS
+-------
+
+-i <milliseconds>::
+--idle-wakeup-time=<milliseconds>::
+	Idle wake up time in milliseconds, from 0 to 65535. Zero disables
+	the feature. This argument is required.
+
+-s::
+--save::
+	Set the Save (SV) bit so the controller retains the value across
+	power cycles.
+
+-u::
+--no-uuid::
+	Do not look up the OCP UUID; send UUID index 0.
+
+include::global-options.txt[]
+
+EXAMPLES
+--------
+* Set an idle wake up time of 250 milliseconds and save it:
++
+------------
+# nvme ocp set-idle-wakeup-time /dev/nvme0 --idle-wakeup-time=250 --save
+------------
+
+* Disable the feature:
++
+------------
+# nvme ocp set-idle-wakeup-time /dev/nvme0 --idle-wakeup-time=0
+------------
+
+NVME
+----
+Part of the nvme-user suite.
