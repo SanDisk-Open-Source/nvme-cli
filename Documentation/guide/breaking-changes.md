@@ -17,12 +17,15 @@ Read the sections of every release between your old and your new version.
 
 Unreleased 
 
-### Sandisk and WDC Plugin Commands
+### Sandisk and WDC Deprecated Plugin Commands
 
-All of the wdc plugin commands are now deprecated.  Any new function
-needed for WDC drives will be added in the Sandisk or OCP plugin.  The
+All of the wdc plugin commands will be deprecated at the end of
+February 2027.  Some of the plugin commands will remain but no new
+features will be added to these commands and only critical bug fixes
+will be considered.  Any new enhancements or features needed for WDC
+drives could be added to either the sandisk or ocp plugin.  The
 following wdc plugin commands will be removed (if no objections) in
-approximately 6 months (depending on the nvme release schedule).
+September 2027.
 - cap-diag
 - drive-log
 - get-crash-dump
@@ -32,11 +35,10 @@ approximately 6 months (depending on the nvme release schedule).
 - purge-monitor
 - drive-essentials
 - cloud-SSD-plugin-version
+- log-page-directory
 
-
-The following sndk plugin commands are now deprecated and will be
-removed (if no objections) in approximately 6 months (depending on the
-nvme release schedule).  Equivalent function can be found with the
+The following sndk plugin commands will be deprecated at the end of
+February 2027.  Equivalent function can be found with the
 corresponding ocp plugin command.
 - clear-pcie-correctable-errors
 - vs-fw-activate-history
@@ -47,9 +49,10 @@ corresponding ocp plugin command.
 - get-unsupported-reqs-log
 - set-latency-monitor-feature
 
-The following sndk plugin commands are now deprecated and will be
-removed (if no objections) in approximately 6 months (depending on
-the nvme release schedule).
+The following sndk plugin commands will be deprecated at the end of
+February 2027.  No new features will be added to these commands and
+only critical bug fixes will be considered.  They will be removed
+(if no objections) at the end of September 2027.
 - vs-nand-stats
 - clear-assert-dump
 - vs-telemetry-controller-option
@@ -63,6 +66,8 @@ the nvme release schedule).
 - vs-hw-rev-log
 - vs-device-waf
 - cu-smart-log
+- log-page-directory
+- vs-drive-info
 
 ## nvme-cli 3.2
 
