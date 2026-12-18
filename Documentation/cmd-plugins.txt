@@ -238,8 +238,14 @@ linknvme:nvme-ocp-get-error-injection[1]::
 linknvme:nvme-ocp-get-idle-wakeup-time[1]::
 	Get Idle Wake Up Time Configuration
 
+linknvme:nvme-ocp-set-idle-wakeup-time[1]::
+	Set Idle Wake Up Time Configuration
+
 linknvme:nvme-ocp-get-latency-monitor[1]::
 	Get Latency Monitor Feature
+
+linknvme:nvme-ocp-get-max-pcie-interface-config[1]::
+	Get Max PCIe Interface Configuration
 
 linknvme:nvme-ocp-get-plp-health-check-interval[1]::
 	Get PLP Health Check Interval
@@ -273,6 +279,9 @@ linknvme:nvme-ocp-set-error-injection[1]::
 
 linknvme:nvme-ocp-set-latency-monitor-feature[1]::
 	Set Latency Monitor Feature
+
+linknvme:nvme-ocp-set-max-pcie-interface-config[1]::
+	Set Max PCIe Interface Configuration
 
 linknvme:nvme-ocp-set-plp-health-check-interval[1]::
 	Set PLP Health Check Interval

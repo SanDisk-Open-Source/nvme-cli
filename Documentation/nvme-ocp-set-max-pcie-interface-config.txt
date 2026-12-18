@@ -1,0 +1,83 @@
+nvme-ocp-set-max-pcie-interface-config(1)
+=========================================
+
+NAME
+----
+nvme-ocp-set-max-pcie-interface-config - Set Max PCIe Interface Configuration
+
+SYNOPSIS
+--------
+[verse]
+'nvme' [<global-options>] 'ocp set-max-pcie-interface-config' <device>
+			[--lanes=<lanes> | -l <lanes>]
+			[--speed=<generation> | -g <generation>]
+			[--factory-default | -f]
+			[--namespace-id=<nsid> | -n <namespace-id>]
+			[--no-uuid | -u]
+
+DESCRIPTION
+-----------
+Set OCP feature CBh, Max PCIe Interface Configuration, as defined in
+OCP 2.7 sections 4.15.23 and 4.15.24. Specify both the maximum PCIe link
+width and generation, or use --factory-default to request that the device
+revert to its factory defaults on the next power cycle. The two forms are
+mutually exclusive.
+
+A successful set takes effect after the next power cycle. The command sets
+the Save (SV) bit, as recommended by MPCS-10.
+
+The <device> parameter is mandatory and may be either the NVMe character
+device (ex: /dev/nvme0) or block device (ex: /dev/nvme0n1).
+
+This command is intended for OCP-compliant devices supporting this feature.
+Results for other devices are undefined.
+
+On success it returns 0, error code otherwise.
+
+OPTIONS
+-------
+
+-l <lanes>::
+--lanes=<lanes>::
+	Maximum PCIe lane width: 1, 2, 4, or 8. Required with --speed unless
+	--factory-default is specified.
+
+-g <generation>::
+--speed=<generation>::
+	Maximum PCIe generation: 3 through 7. Required with --lanes unless
+	--factory-default is specified.
+
+-f::
+--factory-default::
+	Request a revert to factory defaults on the next power cycle. Cannot
+	be combined with --lanes or --speed.
+
+-n <namespace-id>::
+--namespace-id=<namespace-id>::
+	Namespace ID to send; defaults to 0. The broadcast value 0xffffffff
+	can also be specified as 'all' or '-1'.
+
+-u::
+--no-uuid::
+	Do not look up the OCP UUID index; send UUID index 0. This is provided
+	for compatibility with OCP 1.0 devices.
+
+include::global-options.txt[]
+
+EXAMPLES
+--------
+* Set the maximum interface to PCIe Gen 5 x4:
++
+------------
+# nvme ocp set-max-pcie-interface-config /dev/nvme0 --lanes=4 --speed=5
+------------
+
+* Request factory defaults on the next power cycle:
++
+------------
+# nvme ocp set-max-pcie-interface-config /dev/nvme0 --factory-default
+------------
+
+NVME
+----
+Part of the nvme-user suite.

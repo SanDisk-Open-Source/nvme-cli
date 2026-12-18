@@ -1,0 +1,81 @@
+nvme-ocp-get-max-pcie-interface-config(1)
+=========================================
+
+NAME
+----
+nvme-ocp-get-max-pcie-interface-config - Get Max PCIe Interface Configuration
+
+SYNOPSIS
+--------
+[verse]
+'nvme' [<global-options>] 'ocp get-max-pcie-interface-config' <device>
+			[--sel=<select> | -s <select>]
+			[--namespace-id=<nsid> | -n <namespace-id>]
+			[--no-uuid | -u]
+
+DESCRIPTION
+-----------
+Retrieve OCP feature CBh, Max PCIe Interface Configuration, as defined in
+OCP 2.7 sections 4.15.23 and 4.15.24. For current, default, and saved
+selectors, the command reports the maximum PCIe link width and generation
+encoded in Dword 0. Lane encodings 0 through 3 represent x1, x2, x4, and
+x8; speed encodings 0 through 4 represent PCIe Gen 3 through Gen 7.
+Reserved encodings are reported as reserved. If the Factory Default Revert
+bit is set, the command reports that state instead of the lane and speed.
+Selector 3 reports feature capabilities.
+
+The <device> parameter is mandatory and may be either the NVMe character
+device (ex: /dev/nvme0) or block device (ex: /dev/nvme0n1).
+
+This command is intended for OCP-compliant devices supporting this feature.
+Results for other devices are undefined.
+
+On success it returns 0, error code otherwise.
+
+OPTIONS
+-------
+
+-s <select>::
+--sel=<select>::
+	Select which value to retrieve:
++
+[]
+|==================
+|Select|Name|Description
+|0|current|Current value
+|1|default|Default value
+|2|saved|Saved value
+|3|supported|Supported capabilities
+|==================
++
+The default selector is 0 (current).
+
+-n <namespace-id>::
+--namespace-id=<namespace-id>::
+	Namespace ID to send; defaults to 0. The broadcast value 0xffffffff
+	can also be specified as 'all' or '-1'.
+
+-u::
+--no-uuid::
+	Do not look up the OCP UUID index; send UUID index 0. This is provided
+	for compatibility with OCP 1.0 devices.
+
+include::global-options.txt[]
+
+EXAMPLES
+--------
+* Retrieve the current maximum PCIe interface configuration:
++
+------------
+# nvme ocp get-max-pcie-interface-config /dev/nvme0
+------------
+
+* Retrieve the saved value:
++
+------------
+# nvme ocp get-max-pcie-interface-config /dev/nvme0 --sel=saved
+------------
+
+NVME
+----
+Part of the nvme-user suite.

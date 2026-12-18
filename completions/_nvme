@@ -6610,6 +6610,7 @@ _nvme () {
 					'get-enable-ieee1667-silo:Get Enable IEEE1667 Silo Feature'
 					'get-error-injection:Get Error Injection Feature'
 					'get-idle-wakeup-time:Get Idle Wake Up Time Configuration'
+					'set-idle-wakeup-time:Set Idle Wake Up Time Configuration'
 					'get-latency-monitor:Get Latency Monitor Feature'
 					'get-plp-health-check-interval:Get PLP Health Check Interval'
 					'get-telemetry-profile:Get Telemetry Profile/Management Feature'
@@ -7014,6 +7015,37 @@ _nvme () {
 					)
 					_arguments '*:: :->subcmds'
 					_nvme_describe "nvme ocp get-idle-wakeup-time options" _ocp_get_idle_wakeup_time
+					_nvme_has_device || compadd -- /dev/nvme*(N)
+					;;
+
+				(set-idle-wakeup-time)
+					_nvme_opt_vals "--output-format -o" "normal json binary" \\
+					               "--output-format-version" "1 2" \\
+					               "--timeout" "infinite -1" && return
+					local _ocp_set_idle_wakeup_time
+					_ocp_set_idle_wakeup_time=(
+						--dry-run':show command instead of executing'
+						--idle-wakeup-time=':Idle wake up time in milliseconds (0 disables)'
+						-i':alias for --idle-wakeup-time'
+						--no-ioctl-probing':disable 64-bit IOCTL support probing'
+						--no-retries':disable retry logic on errors'
+						--no-uuid':Skip UUID index search (UUID index not required for OCP 1.0)'
+						-u':alias for --no-uuid'
+						--output-format=':Output format: normal|json|binary'
+						-o':alias for --output-format'
+						--output-format-version=':output format version: 1|2'
+						--quiet':suppress informational output'
+						--save':Save the attribute'
+						-s':alias for --save'
+						--set-options=':set a libnvme library option (key=value[,key=value,...]);'
+						--timeout=':timeout value, in milliseconds'
+						--verbose':Increase output verbosity'
+						-v':alias for --verbose'
+						--help':show help'
+						-h':alias for --help'
+					)
+					_arguments '*:: :->subcmds'
+					_nvme_describe "nvme ocp set-idle-wakeup-time options" _ocp_set_idle_wakeup_time
 					_nvme_has_device || compadd -- /dev/nvme*(N)
 					;;
 

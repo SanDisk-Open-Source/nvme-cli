@@ -272,6 +272,8 @@ static const struct {
 	{ { "ocp", "get-latency-monitor", "--no-uuid" }, "--sel" },
 	{ { "ocp", "get-idle-wakeup-time" }, "--sel" },
 	{ { "ocp", "get-idle-wakeup-time", "--no-uuid" }, "--sel" },
+	{ { "ocp", "get-max-pcie-interface-config" }, "--sel" },
+	{ { "ocp", "get-max-pcie-interface-config", "--no-uuid" }, "--sel" },
 	{ { "ocp", "get-dssd-power-state-feature", "--all" } },
 	{ { "ocp", "get-plp-health-check-interval" }, "--sel" },
 	{ { "ocp", "get-dssd-async-event-config" }, "--sel" },
